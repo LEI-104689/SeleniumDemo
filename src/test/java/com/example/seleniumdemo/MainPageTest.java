@@ -15,41 +15,52 @@ import static com.codeborne.selenide.Selenide.*;
 public class MainPageTest {
     MainPage mainPage = new MainPage();
 
+
+
     @BeforeAll
     public static void setUpAll() {
-        Configuration.browserSize = "1280x800";
+        Configuration.browserSize = "1920x1080";  // tamanho desktop grande
         SelenideLogger.addListener("allure", new AllureSelenide());
     }
+
 
     @BeforeEach
     public void setUp() {
         open("https://www.jetbrains.com/");
+        mainPage.closeCookieBannerIfPresent();
     }
+
 
     @Test
     public void search() {
-        mainPage.searchButton.click();
+        mainPage.searchButton.shouldBe(visible).click();
 
-        $("[data-test='search-input']").sendKeys("Selenium");
+        $("[data-test='search-input']")
+                .shouldBe(visible)
+                .setValue("Selenium");
+
         $("button[data-test='full-search-button']").click();
 
-        $("input[data-test='search-input']").shouldHave(attribute("value", "Selenium"));
+        $("input[data-test='search-input']")
+                .shouldHave(attribute("value", "Selenium"));
     }
 
     @Test
     public void toolsMenu() {
-        mainPage.toolsMenu.click();
-
+        mainPage.toolsMenu.shouldBe(visible).hover();
         $("div[data-test='main-submenu']").shouldBe(visible);
     }
 
     @Test
     public void navigationToAllTools() {
-        mainPage.seeDeveloperToolsButton.click();
-        mainPage.findYourToolsButton.click();
+        mainPage.seeDeveloperToolsButton.shouldBe(visible).click();
+        mainPage.findYourToolsButton.shouldBe(visible).click();
 
         $("#products-page").shouldBe(visible);
 
-        assertEquals("All Developer Tools and Products by JetBrains", Selenide.title());
+        assertEquals(
+                "All Developer Tools and Products by JetBrains",
+                Selenide.title()
+        );
     }
 }
